@@ -178,3 +178,90 @@ test('POST - Create a new post', async ({ request }) => {
   1. Inspect the Playwright HTML report / Trace Viewer to check if it's an **app bug** or a **script issue**.
   2. If it's an **app bug**, log a defect with the trace/screenshot attached.
   3. If it's a **script issue**, fix locally, test, and push to the branch (or open a new hotfix branch off `main` if the broken code was already merged).
+
+---
+
+## 12. What is Gherkin?
+
+**Gherkin** is a **plain-English language** used in **BDD (Behavior-Driven Development)** to write test cases in `.feature` files so technical and non-technical team members can read them easily.
+
+* **`Feature:`** What module we are testing (e.g. Login).
+* **`Scenario:`** One test case.
+* **`Given:`** Precondition / Starting state.
+* **`When:`** User action.
+* **`Then:`** Expected result.
+* **`And:`** Adds extra steps to `Given`, `When`, or `Then`.
+
+```gherkin
+Feature: User Login
+  Scenario: Valid user can log in successfully
+    Given user is on the login page
+    When user enters valid username and password
+    And user clicks the Login button
+    Then user should be redirected to the dashboard
+```
+
+---
+
+## 13. Who / What is Cucumber?
+
+**Cucumber** is the **translator tool/engine**!
+* **Gherkin** = The **English language** (`Given`, `When`, `Then` in `.feature` files).
+* **Cucumber** = The **tool** that reads each Gherkin sentence, finds the matching TypeScript/Playwright function in your **Step Definitions** file, and runs it.
+
+---
+
+## 14. How BDD, Gherkin, Cucumber & Playwright Work Together (Simple 3-File Example)
+
+* **BDD:** The approach (writing tests as plain-English user behaviors).
+* **Gherkin:** The English language (`Given / When / Then`).
+* **Cucumber:** The translator tool connecting English sentences to code.
+* **Playwright:** The browser engine that opens Chrome, types, clicks, and verifies.
+
+#### File 1: Feature File (`login.feature`)
+```gherkin
+Feature: Login
+  Scenario: Valid Login
+    Given user is on login page
+    When user enters valid credentials
+    Then user sees the dashboard
+```
+
+#### File 2: Step Definitions (`loginSteps.ts`)
+```typescript
+import { Given, When, Then } from '@cucumber/cucumber';
+import { expect } from '@playwright/test';
+import { page } from './hooks';
+
+Given('user is on login page', async () => {
+  await page.goto('https://www.saucedemo.com/');
+});
+
+When('user enters valid credentials', async () => {
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill('secret_sauce');
+  await page.getByRole('button', { name: 'Login' }).click();
+});
+
+Then('user sees the dashboard', async () => {
+  await expect(page).toHaveURL(/inventory.html/);
+});
+```
+
+#### File 3: Hooks (`hooks.ts`)
+```typescript
+import { Before, After } from '@cucumber/cucumber';
+import { chromium, Browser, Page } from '@playwright/test';
+
+export let browser: Browser;
+export let page: Page;
+
+Before(async () => {
+  browser = await chromium.launch();
+  page = await browser.newPage(); // Open browser before each scenario
+});
+
+After(async () => {
+  await browser.close(); // Close browser after each scenario
+});
+```
