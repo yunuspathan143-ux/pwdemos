@@ -265,3 +265,67 @@ After(async () => {
   await browser.close(); // Close browser after each scenario
 });
 ```
+
+---
+
+## 15. Git vs. GitHub vs. GitHub Actions (Never Mix Them Up!)
+
+* **Git (on your laptop):** Used to **save (`git commit`) and upload (`git push`)** your files from VS Code to GitHub.
+* **GitHub (in the cloud):** The website/storage where your code and Pull Requests live.
+* **GitHub Actions (the robot):** Wakes up **AFTER** you push your files to GitHub, and automatically runs your Playwright tests (CI) and deploys your HTML report (CD).
+
+---
+
+## 16. GitLab CI/CD, Git Branching, Commits, PRs & Code-Review Workflows
+
+### Simple Meanings:
+* **Git Branching:** Making a safe copy of `main` (e.g. `feature/login-test`) so you can work without breaking `main`.
+* **Commits:** Saving a snapshot on your branch with a short message (like a "Save Game" checkpoint).
+* **Pull Request (GitHub) / Merge Request (GitLab):** Asking your team to review and merge your branch into `main`.
+* **Code-Review Workflow:** Before merging into `main`, both the **CI pipeline** (Playwright tests) and a **human teammate** (checking locators, assertions, no `waitForTimeout`) must pass/approve.
+* **GitLab CI/CD:** GitLab's built-in automation tool (just like GitHub Actions). Instead of `.github/workflows/playwright.yml`, it uses a single file called **`.gitlab-ci.yml`** in the project root.
+
+### Step-by-Step Commands:
+
+```powershell
+# 1. Get latest main & create a new branch
+git checkout main
+git pull
+git checkout -b feature/login-test
+
+# 2. Check changes & save a commit
+git status
+git add .
+git commit -m "feat: add login test"
+
+# 3. Push branch & open PR (GitHub) / MR (GitLab)
+git push -u origin feature/login-test
+
+# 4. If reviewer asks for changes, fix locally and push to the same branch:
+git add .
+git commit -m "fix: update locator based on review"
+git push
+
+# 5. Clean up after PR/MR is merged into main
+git checkout main
+git pull
+git branch -d feature/login-test
+```
+
+### Example `.gitlab-ci.yml` (GitLab CI/CD):
+
+```yaml
+stages:
+  - test
+
+playwright_tests:
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.50.0-noble
+  script:
+    - npm ci
+    - npx playwright test
+  artifacts:
+    when: always
+    paths:
+      - playwright-report/
+```
