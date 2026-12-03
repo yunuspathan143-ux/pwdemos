@@ -49,3 +49,27 @@ test('2. Open and switch between multiple tabs manually', async ({ context }) =>
   await tab1.close();
   await tab2.close();
 });
+
+test('3. Two users logged in at the same time (Separate BrowserContexts)', async ({ browser }) => {
+  // 1. Create Incognito Window 1 (for User 1)
+  const adminWindow = await browser.newContext();
+  const adminTab = await adminWindow.newPage();
+  await adminTab.goto('https://www.saucedemo.com/');
+  await adminTab.getByPlaceholder('Username').fill('standard_user');
+  await adminTab.getByPlaceholder('Password').fill('secret_sauce');
+  await adminTab.getByRole('button', { name: 'Login' }).click();
+  await expect(adminTab).toHaveURL(/inventory.html/);
+
+  // 2. Create Incognito Window 2 (for User 2)
+  const customerWindow = await browser.newContext();
+  const customerTab = await customerWindow.newPage();
+  await customerTab.goto('https://www.saucedemo.com/');
+  await customerTab.getByPlaceholder('Username').fill('problem_user');
+  await customerTab.getByPlaceholder('Password').fill('secret_sauce');
+  await customerTab.getByRole('button', { name: 'Login' }).click();
+  await expect(customerTab).toHaveURL(/inventory.html/);
+
+  // 3. Close both incognito windows when done
+  await adminWindow.close();
+  await customerWindow.close();
+});
