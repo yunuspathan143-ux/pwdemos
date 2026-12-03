@@ -160,6 +160,24 @@ test('POST - Create a new post', async ({ request }) => {
 
 ## 10. How to Build a Framework Using POM + BDD (Cucumber / Gherkin)
 
+**Gherkin** is a **plain-English language** used in **BDD (Behavior-Driven Development)** to write test cases in `.feature` files so technical and non-technical team members can read them easily.
+
+* **`Feature:`** What module we are testing (e.g. Login).
+* **`Scenario:`** One test case.
+* **`Given:`** Precondition / Starting state.
+* **`When:`** User action.
+* **`Then:`** Expected result.
+* **`And:`** Adds extra steps to `Given`, `When`, or `Then`.
+
+```gherkin
+Feature: User Login
+  Scenario: Valid user can log in successfully
+    Given user is on the login page
+    When user enters valid username and password
+    And user clicks the Login button
+    Then user should be redirected to the dashboard
+```
+
 > **45-Second Interview Answer:**  
 > *"To build a Playwright framework with **POM and BDD (Cucumber)**, we separate test scenarios from technical code across 4 layers:*
 > 1. **Feature Files (`features/*.feature`):** Business-readable scenarios written in plain English using Gherkin (`Given`, `When`, `Then`).
@@ -181,29 +199,7 @@ test('POST - Create a new post', async ({ request }) => {
 
 ---
 
-## 12. What is Gherkin?
-
-**Gherkin** is a **plain-English language** used in **BDD (Behavior-Driven Development)** to write test cases in `.feature` files so technical and non-technical team members can read them easily.
-
-* **`Feature:`** What module we are testing (e.g. Login).
-* **`Scenario:`** One test case.
-* **`Given:`** Precondition / Starting state.
-* **`When:`** User action.
-* **`Then:`** Expected result.
-* **`And:`** Adds extra steps to `Given`, `When`, or `Then`.
-
-```gherkin
-Feature: User Login
-  Scenario: Valid user can log in successfully
-    Given user is on the login page
-    When user enters valid username and password
-    And user clicks the Login button
-    Then user should be redirected to the dashboard
-```
-
----
-
-## 13. Who / What is Cucumber?
+## 12. Who / What is Cucumber?
 
 **Cucumber** is the **translator tool/engine**!
 * **Gherkin** = The **English language** (`Given`, `When`, `Then` in `.feature` files).
@@ -211,7 +207,7 @@ Feature: User Login
 
 ---
 
-## 14. How BDD, Gherkin, Cucumber & Playwright Work Together (Simple 3-File Example)
+## 13. How BDD, Gherkin, Cucumber & Playwright Work Together (Simple 3-File Example)
 
 * **BDD:** The approach (writing tests as plain-English user behaviors).
 * **Gherkin:** The English language (`Given / When / Then`).
@@ -268,7 +264,7 @@ After(async () => {
 
 ---
 
-## 15. Git vs. GitHub vs. GitHub Actions (Never Mix Them Up!)
+## 14. Git vs. GitHub vs. GitHub Actions (Never Mix Them Up!)
 
 * **Git (on your laptop):** Used to **save (`git commit`) and upload (`git push`)** your files from VS Code to GitHub.
 * **GitHub (in the cloud):** The website/storage where your code and Pull Requests live.
@@ -276,7 +272,7 @@ After(async () => {
 
 ---
 
-## 16. GitLab CI/CD, Git Branching, Commits, PRs & Code-Review Workflows
+## 15. GitLab CI/CD, Git Branching, Commits, PRs & Code-Review Workflows
 
 ### Simple Meanings:
 * **Git Branching:** Making a safe copy of `main` (e.g. `feature/login-test`) so you can work without breaking `main`.
@@ -328,4 +324,51 @@ playwright_tests:
     when: always
     paths:
       - playwright-report/
+```
+
+---
+
+## 16. How to Validate File Upload and File Download (Very Simple Code)
+
+### 1. File Upload + Validation
+```typescript
+import { test, expect } from '@playwright/test';
+
+test('Upload a file and verify it succeeded', async ({ page }) => {
+  await page.goto('https://the-internet.herokuapp.com/upload');
+
+  // Step 1: Select the file to upload
+  await page.locator('#file-upload').setInputFiles('sample.txt');
+
+  // Step 2: Click the Upload button
+  await page.getByRole('button', { name: 'Upload' }).click();
+
+  // Step 3: Validate the success message and uploaded file name
+  await expect(page.getByText('File Uploaded!')).toBeVisible();
+  await expect(page.locator('#uploaded-files')).toHaveText('sample.txt');
+});
+```
+
+### 2. File Download + Validation
+```typescript
+import { test, expect } from '@playwright/test';
+import fs from 'fs';
+
+test('Download a file and verify it saved', async ({ page }) => {
+  await page.goto('https://the-internet.herokuapp.com/download');
+
+  // Step 1: Wait for download event AND click the file link at the same time
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('link', { name: 'sample.txt' }).click()
+  ]);
+
+  // Step 2: Validate the downloaded file name
+  expect(download.suggestedFilename()).toBe('sample.txt');
+
+  // Step 3: Save the file to a folder and verify it exists on your computer
+  const filePath = './downloads/sample.txt';
+  await download.saveAs(filePath);
+  expect(fs.existsSync(filePath)).toBe(true);
+});
 ```
