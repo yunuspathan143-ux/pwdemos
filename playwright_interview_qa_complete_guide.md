@@ -4,7 +4,7 @@
 
 ---
 
-## Table of Contents
+## Table of Contents.
 
 1. [Part 1: 2-Minute Master Elevator Pitch & Architecture](#part-1-2-minute-master-elevator-pitch--architecture)
 2. [Part 2: Step-by-Step Playwright Q&A from Scratch (Q1–Q28)](#part-2-step-by-step-playwright-qa-from-scratch-q1q28)
