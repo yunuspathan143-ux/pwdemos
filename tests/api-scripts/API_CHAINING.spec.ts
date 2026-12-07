@@ -39,7 +39,7 @@ test('Simple API Chaining Example', async ({ request }) => {
   // STEP 2: CREATE DATA (POST request) -> Get a new 'bookingid'
   // =========================================================================
 
-  // Send a POST request to create a new hotel booking
+  y  // Send a POST request to create a new hotel booking
   const createResponse = await request.post('https://restful-booker.herokuapp.com/booking', {
     // 'data' holds the new booking details we want to save on the server
     data: {
