@@ -13,8 +13,14 @@ Pipeline Stages (what this file does from top to bottom):
 */
 
 pipeline {
-    // Run on any available Jenkins computer (your local Windows machine)
-    agent any
+    // Run in a clean folder outside C:\Windows\system32 to avoid Node/Playwright
+    // path-casing issues (e.g., system32 vs System32 loading duplicate modules)
+    agent {
+        node {
+            label ''
+            customWorkspace 'C:\\jenkins-workspace\\pwdemos-playwright'
+        }
+    }
 
     // Use the Git tool configured in Manage Jenkins -> Tools
     tools {
