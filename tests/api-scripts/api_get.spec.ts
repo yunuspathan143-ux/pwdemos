@@ -23,8 +23,9 @@ test('1. API GET Request (Without Authorization)', async ({ request }) => {
 
 // 2. WITH AUTHORIZATION (Private API - needs a Bearer token in headers)
 test('2. API GET Request (With Authorization)', async ({ request }) => {
-  // Step 1: Send GET request with Authorization token in headers
-  const response = await request.get('https://reqres.in/api/users/2', {
+  // Step 1: Send GET request with Authorization Bearer token in headers
+  // (httpbin.org/bearer echoes the token back; reqres.in /api/* now requires x-api-key instead of Bearer)
+  const response = await request.get('https://httpbin.org/bearer', {
     headers: {
       // Authorization proves to the server that you are logged in (Bearer Token)
       'Authorization': 'Bearer my-secret-token',
@@ -40,7 +41,7 @@ test('2. API GET Request (With Authorization)', async ({ request }) => {
   // Step 3: Parse response JSON data
   const body = await response.json();
 
-  // Step 4: Verify response data
-  expect(body.data.first_name).toBe('Janet');
-  expect(body.data.id).toBe(2);
+  // Step 4: Verify Bearer token was accepted
+  expect(body.authenticated).toBe(true);
+  expect(body.token).toBe('my-secret-token');
 });

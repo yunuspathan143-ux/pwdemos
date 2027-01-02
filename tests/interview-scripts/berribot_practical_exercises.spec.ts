@@ -192,9 +192,9 @@ test.describe('TCS BerriBot QA Automation - Practical Exercises Suite', () => {
         // Step 1: Open download page
         await page.goto('https://the-internet.herokuapp.com/download');
 
-        // Step 2: Start waiting for download, then click the link
+        // Step 2: Start waiting for download, then click the first downloadable file link inside main content
         const downloadPromise = page.waitForEvent('download');
-        await page.getByRole('link').nth(1).click();
+        await page.getByRole('main').getByRole('link').first().click();
         const download = await downloadPromise;
 
         // Step 3: Verify the file has a name

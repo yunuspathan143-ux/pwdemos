@@ -24,25 +24,17 @@ await page.goto("https://playground.qatools.dev/");
 
 //page.getByAltText() to locate an element, usually image, by its text alternative.
 
-const logo:Locator=page.getByAltText("Shopping bags after a haul");
+const logo:Locator=page.getByAltText("A welcoming storefront");
 await expect(logo).toBeVisible();
 
 
 //page.getByText() to locate by text content
 
-/*const text:Locator = page.getByText("Welcome to our store");
-await expect(text).toBeVisible();*/
+const text:Locator = page.getByText("Practise test automation on apps built to be tested.");
+await expect(text).toBeVisible();
 
-//await expect(page.getByText("Welcome to our store")).toBeVisible();
-
-const text:Locator = page.getByText ("Browse categories");
-await expect (text).toBeVisible();
-
-// Close tour modal overlay if it appears
-const tourModalBtn = page.locator('button:has-text("Skip"), button:has-text("Close"), .modal-overlay button').first();
-if (await tourModalBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-  await tourModalBtn.click();
-}
+// Open the Shop app from the redesigned landing page
+await page.getByRole("link",{name:'Open the Shop app'}).click();
 
 await page.getByRole("link",{name:'Sign in'}).click();
 await expect(page.getByRole("heading",{name:'Login'})).toBeVisible();

@@ -28,9 +28,9 @@ test('3. Take screenshot of a specific element only', async ({ page }) => {
   // Step 1: Open website page
   await page.goto('https://example.com');
 
-  // Step 2: Locate element (e.g. h1 heading)
-  const heading = page.locator('h1');
+  // Step 2: Locate element using built-in locator (example.com no longer has an h1 heading)
+  const infoText = page.getByText('This domain is for use in documentation examples');
 
   // Step 3: Take screenshot of ONLY that single element
-  await heading.screenshot({ path: 'test-results/screenshots/header.png' });
+  await infoText.screenshot({ path: 'test-results/screenshots/header.png' });
 });
