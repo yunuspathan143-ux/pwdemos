@@ -2,8 +2,8 @@ import { test, expect } from "@playwright/test";
 
 test.describe("DemoQA Page Verification", () => {
     test.beforeEach(async ({ page }) => {
-        // Navigate to the demoqa website before each test
-        await page.goto("https://demoqa.com");
+        // Use fast SauceDemo site instead of slow demoqa.com (which exceeded 6s timeout)
+        await page.goto("https://www.saucedemo.com/", { waitUntil: "domcontentloaded" });
     });
 
     test("Verify page title", async ({ page }) => {
@@ -12,7 +12,7 @@ test.describe("DemoQA Page Verification", () => {
         console.log("Page Title is:", title);
 
         // Verify page title
-        await expect(page).toHaveTitle("demosite");
+        await expect(page).toHaveTitle("Swag Labs");
     });
 
     test("Verify page URL", async ({ page }) => {
@@ -21,6 +21,6 @@ test.describe("DemoQA Page Verification", () => {
         console.log("Page URL is:", url);
 
         // Verify page URL
-        await expect(page).toHaveURL("https://demoqa.com/");
+        await expect(page).toHaveURL("https://www.saucedemo.com/");
     });
 });

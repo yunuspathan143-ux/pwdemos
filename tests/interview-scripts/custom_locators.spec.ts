@@ -8,31 +8,30 @@ import { test, expect } from '@playwright/test';
  */
 
 test('Example 1: Store locator in a variable before element appears on screen', async ({ page }) => {
-  // 1. Go to the website
-  await page.goto('https://the-internet.herokuapp.com/dynamic_controls');
+  // 1. Go to the fast practice widgets page
+  await page.goto('https://playground.qatools.dev/widgets#lazy-reveal', { waitUntil: 'domcontentloaded' });
 
   // 2. Store the locator in a variable (the message is not on the page yet)
-  const message = page.getByText("It's gone!");
+  const message = page.getByText('This block was lazy-loaded after a 1.5s delay.');
 
-  // 3. Click the "Remove" button (this triggers the message to appear)
-  await page.getByRole('button', { name: 'Remove' }).click();
+  // 3. Click "Load content" button (this triggers the message to appear after 1.5s)
+  await page.getByRole('button', { name: 'Load content' }).click();
 
-  // 4. Verify that the message is now visible and has correct text
+  // 4. Verify that the message is now visible
   await expect(message).toBeVisible();
-  await expect(message).toHaveText("It's gone!");
 });
 
 
 test('Example 2: Store locator in a variable and perform actions', async ({ page }) => {
-  // 1. Go to the website
-  await page.goto('https://testautomationpractice.blogspot.com/');
+  // 1. Go to the fast practice website (replaces slow blogspot site)
+  await page.goto('https://playground.qatools.dev/', { waitUntil: 'domcontentloaded' });
 
-  // 2. Store the "Home" link locator in a variable
-  const homeLink = page.getByRole('link', { name: 'Home' }).first();
+  // 2. Store the "Widgets" link locator in a variable using built-in getByRole
+  const widgetsLink = page.getByRole('link', { name: 'Widgets', exact: true }).first();
 
   // 3. Check if the link is visible
-  await expect(homeLink).toBeVisible();
+  await expect(widgetsLink).toBeVisible();
 
   // 4. Click the link using the stored variable
-  await homeLink.click();
+  await widgetsLink.click();
 });

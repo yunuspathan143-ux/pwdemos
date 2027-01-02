@@ -6,35 +6,30 @@ import { test, expect } from '@playwright/test';
  */
 
 test('1. Automatic waiting for dynamic element to appear', async ({ page }) => {
-  // Step 1: Open website page
-  await page.goto('https://the-internet.herokuapp.com/dynamic_loading/2');
+  // Step 1: Open fast widgets page (lazy-loaded content section)
+  await page.goto('https://playground.qatools.dev/widgets#lazy-reveal', { waitUntil: 'domcontentloaded' });
 
-  // Step 2: Click button to start loading the dynamic element
-  await page.getByRole('button', { name: 'Start' }).click();
+  // Step 2: Click button to start loading the dynamic element (appears after 1.5s)
+  await page.getByRole('button', { name: 'Load content' }).click();
 
-  // Step 3: Define locator for the text that will appear later
-  const resultText = page.locator('#finish h4');
+  // Step 3: Define built-in locator for the text that will appear later
+  const resultText = page.getByText('This block was lazy-loaded after a 1.5s delay.');
 
   // Step 4: Playwright automatically waits for the element to appear on page!
-  await expect(resultText).toBeVisible({ timeout: 10000 });
-
-  // Step 5: Verify the text content
-  await expect(resultText).toHaveText('Hello World!');
+  await expect(resultText).toBeVisible();
 });
 
 test('2. Explicitly wait for dynamic loading spinner to disappear', async ({ page }) => {
-  // Step 1: Open website page
-  await page.goto('https://the-internet.herokuapp.com/dynamic_loading/1');
+  // Step 1: Open fast widgets page (progress / dynamic loading section)
+  await page.goto('https://playground.qatools.dev/widgets#progress', { waitUntil: 'domcontentloaded' });
 
-  // Step 2: Click start button
-  await page.getByRole('button', { name: 'Start' }).click();
+  // Step 2: Click Start button inside progress section
+  await page.getByTestId('start-progress').click();
 
-  // Step 3: Define locator for loading spinner
-  const loadingSpinner = page.locator('#loading');
+  // Step 3: Wait for the final loaded message using built-in locator
+  const loadedMessage = page.getByText('Content loaded asynchronously');
+  await loadedMessage.waitFor({ state: 'visible' });
 
-  // Step 4: Wait until loading spinner disappears from screen
-  await loadingSpinner.waitFor({ state: 'hidden' });
-
-  // Step 5: Check that the final loaded element is now visible
-  await expect(page.locator('#finish h4')).toBeVisible();
+  // Step 4: Check that the final loaded element is visible
+  await expect(loadedMessage).toBeVisible();
 });

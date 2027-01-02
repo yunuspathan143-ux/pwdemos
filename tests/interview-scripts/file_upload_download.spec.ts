@@ -1,30 +1,26 @@
 import { test, expect } from '@playwright/test';
 import fs from 'fs';
 
-// Website: https://the-internet.herokuapp.com
+// Website: https://playground.qatools.dev/widgets (fast practice site)
 
 test('1. Upload a file and verify it succeeded', async ({ page }) => {
-  await page.goto('https://the-internet.herokuapp.com/upload');
+  await page.goto('https://playground.qatools.dev/widgets#upload', { waitUntil: 'domcontentloaded' });
 
-  // Step 1: Select the file using in-built getByRole('button', { name: 'Choose File' })
-  await page.getByRole('button', { name: 'Choose File' }).setInputFiles('sample.txt');
+  // Step 1: Select the file using built-in getByTestId locator
+  await page.getByTestId('file-upload').setInputFiles('sample.txt');
 
-  // Step 2: Click the Upload button
-  await page.getByRole('button', { name: 'Upload' }).click();
-
-  // Step 3: Validate the success heading and uploaded file name using in-built locators
-  await expect(page.getByRole('heading', { name: 'File Uploaded!' })).toBeVisible();
+  // Step 2: Validate the uploaded file name appears using built-in getByText
   await expect(page.getByText('sample.txt')).toBeVisible();
 });
 
 test('2. Download a file and verify it saved', async ({ page }) => {
-  await page.goto('https://the-internet.herokuapp.com/download');
+  await page.goto('https://playground.qatools.dev/widgets#download', { waitUntil: 'domcontentloaded' });
 
-  // Step 1: Start waiting for download BEFORE clicking the link
+  // Step 1: Start waiting for download BEFORE clicking the button
   const downloadPromise = page.waitForEvent('download');
 
-  // Step 2: Click the first .png file link on the page
-  await page.getByRole('link', { name: '.png' }).first().click();
+  // Step 2: Click the download button using built-in getByRole
+  await page.getByRole('button', { name: /Download products\.csv/i }).click();
 
   // Step 3: Catch the downloaded file
   const download = await downloadPromise;

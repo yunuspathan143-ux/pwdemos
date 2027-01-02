@@ -29,22 +29,22 @@ test.describe('TCS BerriBot QA Automation - Practical Exercises Suite', () => {
      * 4. Close the new tab and return to the main page.
      */
     test('Exercise 1: Multiple Tabs and Child Window Handling', async ({ context, page }) => {
-        // Step 1: Open main page
-        await page.goto('https://the-internet.herokuapp.com/windows');
+        // Step 1: Open fast widgets page (new tab section)
+        await page.goto('https://playground.qatools.dev/widgets#newtab', { waitUntil: 'domcontentloaded' });
 
-        // Step 2: Start waiting for the new tab, then click the link
+        // Step 2: Start waiting for the new tab, then click the link using built-in getByRole
         const newTabPromise = context.waitForEvent('page');
-        await page.getByRole('link', { name: 'Click Here' }).click();
+        await page.getByRole('link', { name: /Open example\.com/i }).click();
         const newTab = await newTabPromise;
 
-        // Step 3: Verify heading inside the new tab
-        await expect(newTab.getByRole('heading', { name: 'New Window' })).toBeVisible();
+        // Step 3: Verify URL inside the new tab
+        await expect(newTab).toHaveURL(/example\.com/);
 
         // Step 4: Close the new tab
         await newTab.close();
 
         // Step 5: Verify we are back on the main page
-        await expect(page.getByRole('heading', { name: 'Opening a new window' })).toBeVisible();
+        await expect(page.getByRole('link', { name: /Open example\.com/i })).toBeVisible();
 
         console.log('Exercise 1 Passed: Multiple tabs handled successfully.');
     });
@@ -60,19 +60,20 @@ test.describe('TCS BerriBot QA Automation - Practical Exercises Suite', () => {
      * 4. Verify URL has '#edit'.
      */
     test('Exercise 2: Dynamic Web Table Row Traversal & Action', async ({ page }) => {
-        // Step 1: Open table page
-        await page.goto('https://the-internet.herokuapp.com/tables');
+        // Step 1: Open fast widgets page (table section)
+        await page.goto('https://playground.qatools.dev/widgets#table', { waitUntil: 'domcontentloaded' });
 
-        // Step 2: Find the row containing the user's email
-        const userRow = page.getByRole('row').filter({ hasText: 'jsmith@gmail.com' }).first();
+        // Step 2: Filter the table using built-in getByPlaceholder
+        await page.getByPlaceholder('Filter table...').fill('Alice');
 
-        // Step 3: Click 'edit' link inside that specific row
-        await userRow.getByRole('link', { name: 'edit' }).click();
+        // Step 3: Find the row containing 'Alice Johnson' using built-in getByRole
+        const userRow = page.getByRole('row').filter({ hasText: 'Alice Johnson' });
 
-        // Step 4: Verify URL changed to '#edit'
-        await expect(page).toHaveURL(/#edit/);
+        // Step 4: Verify row data is visible
+        await expect(userRow).toContainText('QA Engineer');
+        await expect(userRow).toContainText('Boston');
 
-        console.log('Exercise 2 Passed: Dynamic table row located and edit clicked.');
+        console.log('Exercise 2 Passed: Dynamic table row located and verified.');
     });
 
     /**
@@ -143,17 +144,18 @@ test.describe('TCS BerriBot QA Automation - Practical Exercises Suite', () => {
      * 4. Verify typed text is visible.
      */
     test('Exercise 5: Handling iFrames with frameLocator', async ({ page }) => {
-        // Step 1: Open page
-        await page.goto('https://the-internet.herokuapp.com/iframe');
+        // Step 1: Open fast widgets page (iframe section)
+        await page.goto('https://playground.qatools.dev/widgets#iframe', { waitUntil: 'domcontentloaded' });
 
-        // Step 2: Target the editor inside the iframe
-        const editor = page.frameLocator('iframe').getByLabel('Rich Text Area');
+        // Step 2: Target the email input inside the iframe using built-in getByTitle + contentFrame + getByPlaceholder
+        const frame = page.getByTitle('Demo iframe').contentFrame();
+        const emailInput = frame.getByPlaceholder('you@example.com');
 
-        // Step 3: Type text inside the editor
-        await editor.fill('Hello from Playwright!');
+        // Step 3: Type email inside the iframe
+        await emailInput.fill('test@example.com');
 
-        // Step 4: Verify text inside the editor
-        await expect(editor).toHaveText('Hello from Playwright!');
+        // Step 4: Verify typed value inside the iframe
+        await expect(emailInput).toHaveValue('test@example.com');
 
         console.log('Exercise 5 Passed: Typed inside iframe and verified.');
     });
@@ -174,33 +176,22 @@ test.describe('TCS BerriBot QA Automation - Practical Exercises Suite', () => {
      * 3. Verify download completed.
      */
     test('Exercise 6: File Upload and Download Handling', async ({ page }) => {
+        // Step 1: Open fast widgets page (upload section)
+        await page.goto('https://playground.qatools.dev/widgets#upload', { waitUntil: 'domcontentloaded' });
+
         // --- Part A: File Upload ---
-        // Step 1: Open upload page
-        await page.goto('https://the-internet.herokuapp.com/upload');
-
-        // Step 2: Choose the file and click Upload button
-        await page.getByRole('button', { name: 'Choose File' }).setInputFiles('sample.txt');
-        await page.getByRole('button', { name: 'Upload' }).click();
-
-        // Step 3: Verify success message and uploaded file name
-        await expect(page.getByRole('heading', { name: 'File Uploaded!' })).toBeVisible();
+        await page.getByTestId('file-upload').setInputFiles('sample.txt');
         await expect(page.getByText('sample.txt')).toBeVisible();
-
         console.log('Part A Passed: File uploaded successfully.');
 
         // --- Part B: File Download ---
-        // Step 1: Open download page
-        await page.goto('https://the-internet.herokuapp.com/download');
-
-        // Step 2: Start waiting for download, then click the first downloadable file link inside main content
         const downloadPromise = page.waitForEvent('download');
-        await page.getByRole('main').getByRole('link').first().click();
+        await page.getByRole('button', { name: /Download products\.csv/i }).click();
         const download = await downloadPromise;
 
-        // Step 3: Verify the file has a name
         const fileName = download.suggestedFilename();
         console.log(`Downloaded file name: ${fileName}`);
-        expect(fileName).toBeTruthy();
+        expect(fileName).toBe('products.csv');
 
         console.log('Exercise 6 Passed: File upload and download verified successfully.');
     });
