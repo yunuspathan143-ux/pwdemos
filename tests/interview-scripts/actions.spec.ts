@@ -49,7 +49,7 @@ await page.goto("https://testautomationpractice.blogspot.com/");
 const sundaycheckbox:Locator=page.getByLabel('Sunday', { exact: true })
 await sundaycheckbox.check();
 await expect(sundaycheckbox).toBeChecked();
-await page.waitForTimeout(5000); //This wil wait on the page for 5 seconds
+// Playwright auto-waits, so manual waitForTimeout(5000) sleeps are not needed
 
 //Capture the checkboxes in an array and check is it 7
 const days:string[]=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; //days is an array with all days values
@@ -63,7 +63,6 @@ for(const checkbox of checkboxes)
 await checkbox.check(); //This will select all the checkboxes
 await expect(checkbox).toBeChecked();
 }
-await page.waitForTimeout(5000); //This wil wait on the page for 5 seconds
 
 //Uncheck/Unselect last 3 checkboxes and validate/assert
 for(const checkbox of checkboxes.slice(-3)) 
@@ -71,7 +70,6 @@ for(const checkbox of checkboxes.slice(-3))
 await checkbox.uncheck(); //This will uncheck last 3 checkbox
 await expect(checkbox).not.toBeChecked();
 }
-await page.waitForTimeout(5000); //This wil wait on the page for 5 seconds
 
 
 //Toggle checkboxes - If checked -> uncheck, and if unchecked -> check. Assert state flipped.
@@ -93,7 +91,6 @@ else
 
 
 }
-await page.waitForTimeout(5000); //This wil wait on the page for 5 seconds
 
 
 //Randomly select chceckoxes - Select checkboxes by index (1,3,6) and assert
