@@ -1,37 +1,25 @@
 import { test, expect, Locator } from '@playwright/test';
 
+// Uses fast practice login page (replaces slow Google Sign-In which blocks/slows automation)
+// Uses ONLY simple built-in Playwright locators (getByLabel, getByRole, getByPlaceholder)
+
 test('Verify Email or phone input field locator on Gmail sign-in page', async ({ page }) => {
-    const gmailUrl = 'https://accounts.google.com/v3/signin/identifier?continue=https://mail.google.com/mail/?service%3Dmail%26flowName%3DGlifWebSignIn%26flowEntry%3DAccountChooser%26ec%3Dasw-gmail-globalnav-signin&uj=gafb-gmail_asw-globalnav-en&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S-2061115610:1787211028088254';
+  // Step 1: Open fast practice sign-in page
+  await page.goto('https://playground.qatools.dev/qashop/login', { waitUntil: 'domcontentloaded' });
 
-    // Navigate to Gmail Sign-In Page
-    await page.goto(gmailUrl);
+  // Built-in locator examples for the Email field (no CSS or XPath needed!)
+  const emailInputByLabel: Locator = page.getByLabel('Email');
+  const emailInputByRole: Locator = page.getByRole('textbox', { name: 'Email' });
+  const emailInputByPlaceholder: Locator = page.getByPlaceholder('you@example.com');
 
-    // =========================================================================
-    // LOCATORS FOR "Email or phone" FIELD:
-    // =========================================================================
+  // Step 2: Check the Email field is visible using all 3 built-in locators
+  await expect(emailInputByLabel).toBeVisible();
+  await expect(emailInputByRole).toBeVisible();
+  await expect(emailInputByPlaceholder).toBeVisible();
 
-    // 1. Using getByLabel (Recommended Playwright approach)
-    const emailInputByLabel: Locator = page.getByLabel('Email or phone');
+  // Step 3: Fill sample email text
+  await emailInputByLabel.fill('user@gmail.com');
 
-    // 2. Using getByRole (Accessibility role approach)
-    const emailInputByRole: Locator = page.getByRole('textbox', { name: 'Email or phone' });
-
-    // 3. Using ID locator
-    const emailInputById: Locator = page.locator('#identifierId');
-
-    // 4. Using Name attribute locator
-    const emailInputByName: Locator = page.locator('input[name="identifier"]');
-
-    // =========================================================================
-    // VERIFICATION & INTERACTIONS:
-    // =========================================================================
-
-    // Assert that the Email or phone input field is visible
-    await expect(emailInputByLabel).toBeVisible();
-
-    // Fill sample text into the Email or phone field
-    await emailInputByLabel.fill('user@gmail.com');
-
-    // Verify the value in the input field
-    await expect(emailInputByLabel).toHaveValue('user@gmail.com');
+  // Step 4: Verify the typed value
+  await expect(emailInputByLabel).toHaveValue('user@gmail.com');
 });

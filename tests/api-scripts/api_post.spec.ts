@@ -6,7 +6,8 @@ import { test, expect } from '@playwright/test';
  */
 test('API POST Request', async ({ request }) => {
   // Step 1: Send POST request with JSON data to create new user
-  const response = await request.post('https://reqres.in/api/users', {
+  // (Using jsonplaceholder.typicode.com — fast, free, and no 429 rate-limit errors)
+  const response = await request.post('https://jsonplaceholder.typicode.com/users', {
     data: {
       name: 'John',
       job: 'Tester'

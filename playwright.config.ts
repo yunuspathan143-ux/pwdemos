@@ -14,14 +14,18 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests',
   testMatch: /.*\.ts$/,
-  /* Maximum time one test can run (6 seconds) */
-  timeout: 6000,
+  /* Maximum time one test can run (30 seconds — fast tests still finish in 1–2s) */
+  timeout: 30000,
+  /* Maximum time expect() assertions wait (10 seconds) */
+  expect: {
+    timeout: 10000,
+  },
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
+  /* Retry once on CI only (keeps Jenkins fast while catching rare network blips) */
+  retries: process.env.CI ? 1 : 0,
   /* Limit to 2 workers both on CI and locally. */
   workers: 2,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
@@ -33,6 +37,10 @@ export default defineConfig({
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
     // baseURL: 'http://localhost:3000',
+
+    /* Fail fast if an element is missing or a page hangs */
+    actionTimeout: 10000,
+    navigationTimeout: 15000,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',

@@ -6,8 +6,9 @@ import { test, expect } from '@playwright/test';
  */
 test('API DELETE Request', async ({ request }) => {
   // Step 1: Send DELETE request to remove user
-  const response = await request.delete('https://reqres.in/api/users/2');
+  // (Using jsonplaceholder.typicode.com — fast, free, and returns 200 on delete)
+  const response = await request.delete('https://jsonplaceholder.typicode.com/users/2');
 
-  // Step 2: Check status code is 204 (No Content - Successful Delete)
-  expect(response.status()).toBe(204);
+  // Step 2: Check status code is 200 (OK - Successful Delete)
+  expect(response.status()).toBe(200);
 });

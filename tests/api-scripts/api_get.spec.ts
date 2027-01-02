@@ -7,8 +7,8 @@ import { test, expect } from '@playwright/test';
 
 // 1. WITHOUT AUTHORIZATION (Public API - no login token needed)
 test('1. API GET Request (Without Authorization)', async ({ request }) => {
-  // Step 1: Send GET request to server
-  const response = await request.get('https://reqres.in/api/users/2');
+  // Step 1: Send GET request to server (jsonplaceholder — fast, free, no rate limit)
+  const response = await request.get('https://jsonplaceholder.typicode.com/users/2');
 
   // Step 2: Check status code is 200 (OK)
   expect(response.status()).toBe(200);
@@ -17,8 +17,8 @@ test('1. API GET Request (Without Authorization)', async ({ request }) => {
   const body = await response.json();
 
   // Step 4: Verify response data
-  expect(body.data.first_name).toBe('Janet');
-  expect(body.data.id).toBe(2);
+  expect(body.name).toBe('Ervin Howell');
+  expect(body.id).toBe(2);
 });
 
 // 2. WITH AUTHORIZATION (Private API - needs a Bearer token in headers)

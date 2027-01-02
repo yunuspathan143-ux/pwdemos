@@ -6,7 +6,8 @@ import { test, expect } from '@playwright/test';
  */
 test('API PATCH Request', async ({ request }) => {
   // Step 1: Send PATCH request to partially update user data (only job field)
-  const response = await request.patch('https://reqres.in/api/users/2', {
+  // (Using jsonplaceholder.typicode.com — fast, free, and no 429 rate-limit errors)
+  const response = await request.patch('https://jsonplaceholder.typicode.com/users/2', {
     data: {
       job: 'Lead Engineer'
     }

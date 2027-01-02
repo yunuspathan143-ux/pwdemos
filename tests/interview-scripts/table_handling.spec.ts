@@ -1,45 +1,48 @@
 import { test, expect } from '@playwright/test';
 
-// Website: https://the-internet.herokuapp.com/tables
+// Website: https://playground.qatools.dev/widgets#table (fast practice site)
+// Uses ONLY simple built-in Playwright locators (getByRole, getByPlaceholder)
 
 test('1. Count rows & columns and check first cell', async ({ page }) => {
-  await page.goto('https://the-internet.herokuapp.com/tables');
+  await page.goto('https://playground.qatools.dev/widgets#table', { waitUntil: 'domcontentloaded' });
 
-  // Grab the first table on the page
+  // Grab the table using built-in getByRole
   const table = page.getByRole('table').first();
+  await expect(table).toBeVisible();
 
-  // Count rows (1 header + 4 data rows = 5)
+  // Count rows (1 header row + 4 data rows = 5)
   const rowCount = await table.getByRole('row').count();
   console.log('Total rows:', rowCount);
   expect(rowCount).toBe(5);
 
-  // Count columns
+  // Count columns (Id, Name, Age, Role, City = 5)
   const colCount = await table.getByRole('columnheader').count();
   console.log('Total columns:', colCount);
-  expect(colCount).toBe(6);
+  expect(colCount).toBe(5);
 
-  // Check 1st cell of 1st data row (row 0 is header, row 1 is first data row)
-  const firstCell = table.getByRole('row').nth(1).getByRole('cell').first();
-  await expect(firstCell).toHaveText('Smith');
+  // Check Name cell (2nd column) of 1st data row
+  const nameCell = table.getByRole('row').nth(1).getByRole('cell').nth(1);
+  await expect(nameCell).toHaveText('Alice Johnson');
 });
 
-test('2. Find a row by name and click Edit', async ({ page }) => {
-  await page.goto('https://the-internet.herokuapp.com/tables');
+test('2. Find a row by name and verify details', async ({ page }) => {
+  await page.goto('https://playground.qatools.dev/widgets#table', { waitUntil: 'domcontentloaded' });
 
-  // Find the row for 'Smith'
-  const smithRow = page.getByRole('table').first().getByRole('row', { name: 'Smith' });
+  // Filter the table using built-in getByPlaceholder
+  await page.getByPlaceholder('Filter table...').fill('Alice');
 
-  // Click 'edit' button/link inside Smith's row
-  await smithRow.getByRole('link', { name: 'edit' }).click();
+  // Find Alice's row using built-in getByRole
+  const aliceRow = page.getByRole('table').first().getByRole('row', { name: /Alice Johnson/i });
 
-  // Check URL changed
-  await expect(page).toHaveURL(/#edit/);
+  // Verify role and city inside Alice's row
+  await expect(aliceRow).toContainText('QA Engineer');
+  await expect(aliceRow).toContainText('Boston');
 });
 
 test('3. Check a cell directly by its text', async ({ page }) => {
-  await page.goto('https://the-internet.herokuapp.com/tables');
+  await page.goto('https://playground.qatools.dev/widgets#table', { waitUntil: 'domcontentloaded' });
 
-  // Find a cell directly using getByRole('cell')
-  const emailCell = page.getByRole('table').first().getByRole('cell', { name: 'jsmith@gmail.com' });
-  await expect(emailCell).toBeVisible();
+  // Find a cell directly using built-in getByRole('cell')
+  const roleCell = page.getByRole('table').first().getByRole('cell', { name: 'QA Engineer' });
+  await expect(roleCell).toBeVisible();
 });

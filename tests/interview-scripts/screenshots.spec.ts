@@ -14,8 +14,8 @@ test('1. Take a basic page screenshot', async ({ page }) => {
 });
 
 test('2. Take a full page screenshot', async ({ page }) => {
-  // Step 1: Open website page
-  await page.goto('https://testautomationpractice.blogspot.com/');
+  // Step 1: Open fast website page
+  await page.goto('https://playground.qatools.dev/', { waitUntil: 'domcontentloaded' });
 
   // Step 2: Take full page scrollable screenshot
   await page.screenshot({ 
