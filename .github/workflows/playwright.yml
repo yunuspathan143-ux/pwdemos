@@ -1,76 +1,136 @@
-name: CI/CD Pipeline - Playwright Tests & Report Deployment
+# ===================================================================
+# WHAT THIS FILE DOES (3 simple steps):
+#   1. Starts when code is pushed to "main" (or run manually).
+#   2. Job 1 (test):   Runs Playwright tests and saves the report.
+#   3. Job 2 (deploy): Publishes the report as a GitHub Pages website.
+# ===================================================================
 
+# Title shown in the GitHub "Actions" tab
+name: Playwright Tests
+
+# WHEN to run this workflow
 on:
+  # Run when code is pushed to GitHub
   push:
-    branches: [ main, master ]
+    # Only on the "main" branch
+    branches: [main]
+  # Run when a Pull Request is opened or updated
   pull_request:
-    branches: [ main, master ]
-  workflow_dispatch: # Allows manual trigger from GitHub UI
+    # Only for Pull Requests targeting "main"
+    branches: [main]
+  # Adds a manual "Run workflow" button in GitHub
+  workflow_dispatch:
 
-# Permissions required for GitHub Pages deployment
+# WHAT this workflow is allowed to access
 permissions:
+  # Read your project files
   contents: read
+  # Publish files to GitHub Pages
   pages: write
+  # Verify identity securely for GitHub Pages
   id-token: write
 
-# Allow one deployment at a time
+# Avoid two deployments clashing at the same time
 concurrency:
-  group: 'pages'
+  # Shared queue name for deployments
+  group: pages
+  # Wait for a running deploy to finish (do not cancel it)
   cancel-in-progress: false
 
+# List of jobs GitHub will run
 jobs:
-  # ==========================================
-  # 1. CI STAGE: Run Playwright Tests
-  # ==========================================
+  # -----------------------------------------------------------------
+  # JOB 1: Run the tests and save the HTML report
+  # -----------------------------------------------------------------
   test:
-    name: 🧪 CI - Run Playwright Tests
+    # Display name for this job
+    name: Run Playwright Tests
+    # Use a free Ubuntu Linux computer from GitHub
+    runs-on: ubuntu-latest
+    # Stop if the job hangs for more than 60 minutes
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+
+    # Commands to run, one by one, in order
     steps:
-    - name: 1. Checkout code
-      uses: actions/checkout@v4
+      # Step 1: Download your code from GitHub
+      - name: Download code
+        # Official GitHub action to get repo files
+        uses: actions/checkout@v4
 
-    - name: 2. Set up Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: lts/*
-        cache: 'npm'
+      # Step 2: Install Node.js
+      - name: Install Node.js
+        # Official GitHub action to set up Node.js
+        uses: actions/setup-node@v4
+        # Settings for the Node.js action
+        with:
+          # Use the latest stable (LTS) version
+          node-version: lts/*
+          # Reuse downloaded npm packages to save time
+          cache: npm
 
-    - name: 3. Install dependencies
-      run: npm ci
+      # Step 3: Install project packages from package-lock.json
+      - name: Install packages
+        # Clean, exact install for CI
+        run: npm ci
 
-    - name: 4. Install Playwright Browsers and OS dependencies
-      run: npx playwright install --with-deps
+      # Step 4: Download Playwright browsers and Linux helpers
+      - name: Install Playwright browsers
+        # Installs browsers + required OS libraries
+        run: npx playwright install --with-deps
 
-    - name: 5. Run Playwright tests
-      run: npx playwright test tests/interview-scripts/practice-workflow.spec.ts
+      # Step 5: Run the Playwright test
+      - name: Run test
+        # Runs this spec file and creates "playwright-report/"
+        run: npx playwright test tests/interview-scripts/practice-workflow.spec.ts
 
-    - name: 6. Upload HTML Test Report as Artifact
-      uses: actions/upload-artifact@v4
-      if: ${{ !cancelled() }}
-      with:
-        name: playwright-report
-        path: playwright-report/
-        retention-days: 30
+      # Step 6: Save the report so you can download it in GitHub Actions
+      - name: Save downloadable report
+        # Save even if the test fails
+        if: always()
+        # Official action that saves output files
+        uses: actions/upload-artifact@v4
+        # Settings for saving the report
+        with:
+          # Name of the download shown on GitHub
+          name: playwright-report
+          # Folder to save
+          path: playwright-report/
+          # Auto-delete after 30 days
+          retention-days: 30
 
-    - name: 7. Prepare Test Report for Deployment (Pages)
-      uses: actions/upload-pages-artifact@v3
-      if: ${{ !cancelled() }}
-      with:
-        path: playwright-report/
+      # Step 7: Pack the report so Job 2 can publish it as a website
+      - name: Prepare report for website
+        # Official action to bundle files for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        # Settings for the website bundle
+        with:
+          # Folder containing the HTML report
+          path: playwright-report/
 
-  # ==========================================
-  # 2. CD STAGE: Deploy Test Report to Live Website
-  # ==========================================
+  # -----------------------------------------------------------------
+  # JOB 2: Publish the report to GitHub Pages
+  # -----------------------------------------------------------------
   deploy:
-    name: 🚀 CD - Deploy Report to GitHub Pages
-    needs: test # Waits for CI stage to complete!
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }} # Only deploy from main branch
+    # Display name for this job
+    name: Publish Report
+    # Wait for Job 1 ("test") to pass first
+    needs: test
+    # Only publish from the "main" branch
+    if: github.ref == 'refs/heads/main'
+    # Use a free Ubuntu Linux computer from GitHub
     runs-on: ubuntu-latest
+    # Connect this job to GitHub Pages
     environment:
+      # Built-in environment name for GitHub Pages
       name: github-pages
+      # Show the live website link after deployment
       url: ${{ steps.deployment.outputs.page_url }}
+
+    # Commands to run for publishing
     steps:
-    - name: Deploy Report to GitHub Pages
-      id: deployment
-      uses: actions/deploy-pages@v4
+      # Step 1: Publish the prepared report online
+      - name: Deploy to GitHub Pages
+        # Label so the "url" line above can read the link
+        id: deployment
+        # Official action that publishes to GitHub Pages
+        uses: actions/deploy-pages@v4
